@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Log</title>
+<meta name="claude:search" content="A personal strength-training dashboard that gathers years of barbell workout logs into one page. It charts estimated one-rep max for squat, bench press, overhead press and deadlift over time, monthly training volume, weighted chin-ups and bodyweight, and lists every program and session. It looks like a gym logbook with bumper-plate colours on white, similar to a lifting tracker app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's logbook — direct, numbers first, no fluff.
+   IDEA: the gym's own instrument, the bumper plate: each lift wears its plate colour (red squat, blue bench, green press, yellow deadlift).
+   PICTURE: one big strength-over-time chart with the five-year gap folded like torn-out logbook pages.
+   COLOUR and TYPE: white ground, iron-black bands, plate colours as the only hues; Barlow Condensed signage over Barlow.
+   LAYOUT: black header band with the finding and four lift tiles, main chart full width, then volume, pull-ups, programs, notes, sessions. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101112);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5d6066,#a3a7ad);--line:light-dark(#e3e4e6,#2a2c2f);--card:light-dark(#f4f5f6,#1a1c1e);--iron:#141414;--sq:light-dark(#d4232c,#ff5a5f);--be:light-dark(#1b5fc4,#5b9bff);--pr:light-dark(#178a48,#3ccf7a);--dl:light-dark(#b88a00,#f2c230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scroll{overflow-x:auto}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--be);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--iron);color:#f4f4f2}
+.hero h1{font-size:clamp(34px,5.2vw,52px);max-width:22ch}
+.hero .sub{color:#b9bcc1;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.tile{background:#1f2124;border-radius:16px;padding:16px 16px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.plate{width:46px;height:46px;border-radius:50%;grid-row:span 3;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.plate::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#1f2124;box-shadow:0 0 0 3px #c9ccd1}
+.tile b{font:700 15px Barlow,sans-serif;letter-spacing:.01em}
+.tile .big{font:700 clamp(28px,3.2vw,36px)/1 "Barlow Condensed",sans-serif}
+.tile small{color:#a9adb3;font-size:13px}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1 id="headline">Your strength peaked in spring 2020. In 2026 you're building back up.</h1>
+  <p class="sub" id="lede">15 programs logged in Google Drive from 2018 to December 2026, gathered into one place. Estimated 1-rep maxes use the Epley formula on each session's best working set, so 5×5 days and heavy singles can be compared directly.</p>
+  <div class="tiles" id="tiles"></div>
+</div></header>
+
+<style>
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:240px;opacity:0;transform:translate(-50%,-110%);white-space:normal;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
+#strength{min-height:420px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Strength over time</h2>
+  <p class="sub">Each point is one session's best set for that lift. Light and medium squat days are left out, so the line follows your heavy days. The torn edges mark long breaks between logs.</p>
+  <div class="ctl" id="liftBtns" aria-label="Lifts to show"></div>
+  <div class="ctl" role="group" aria-label="Measure and range">
+    <button data-m="e1" aria-pressed="true">Est. 1RM</button><button data-m="top" aria-pressed="false">Top set weight</button>
+    <span style="width:12px"></span>
+    <button data-r="all" aria-pressed="true">All years</button><button data-r="old" aria-pressed="false">2018–2020</button><button data-r="new" aria-pressed="false">2025–2026</button>
+  </div>
+  <div class="fig" id="strength"><svg></svg><div class="tip"></div></div>
+  <div class="legend" id="progLegend"></div>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,48px)}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}.fig.sm{min-height:280px}</style>
+<section class="band" style="background:var(--card)"><div class="wrap two">
+  <div>
+    <h2>How much you trained</h2>
+    <p class="sub">Months with at least one session. Volume counts barbell work only (weight × reps).</p>
+    <div class="ctl"><button data-v="n" aria-pressed="true">Sessions</button><button data-v="t" aria-pressed="false">Volume (lb)</button></div>
+    <div class="fig sm" id="volume"><svg></svg><div class="tip"></div></div>
+  </div>
+  <div>
+    <h2>Chin-ups, pull-ups and bodyweight</h2>
+    <p class="sub">Added weight on chin-ups and pull-ups (top), and bodyweight where you logged it (bottom). Pure bodyweight sets from 2018–19 and early 2025 aren't charted.</p>
+    <div class="fig sm" id="pulls"><svg></svg><div class="tip"></div></div>
+    <div class="fig" id="bw" style="min-height:150px;margin-top:10px"><svg></svg><div class="tip"></div></div>
+  </div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Barlow,sans-serif;color:var(--mute)}td.r,th.r{text-align:right}
+td a{color:var(--be)}td small{color:var(--mute);display:block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Programs</h2>
+  <p class="sub">Every spreadsheet in your Log folder. Best sets are this program's heaviest estimated 1RM per lift. Where a sheet had no dates, the dates note explains how they were set.</p>
+  <table class="stack"><thead><tr><th>Program</th><th>Dates</th><th class="r">Sessions</th><th>Best squat / bench / press / deadlift (est. 1RM)</th></tr></thead><tbody id="progRows"></tbody></table>
+</div></section>
+
+<style>.notes{list-style:none;padding:0;margin:0;display:grid;gap:2px}.notes li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.notes time{color:var(--mute)}</style>
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>Notes you left yourself</h2>
+  <p class="sub">Comments from the sheets: injuries, breaks and changes in plan.</p>
+  <ul class="notes" id="notes"></ul>
+</div></section>
+
+<style>
+.sess{display:grid;gap:8px}.sess details{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.sess summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sess summary span{color:var(--mute);font-size:14px}.sess ul{margin:0 0 12px;padding-left:18px}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Session log</h2>
+  <p class="sub">Every logged session, grouped by program. Only sets you checked off are included.</p>
+  <div class="ctl"><label class="sr" for="progSel" style="position:absolute;left:-9999px">Program</label><select id="progSel"></select></div>
+  <div class="sess" id="sessions"></div>
+</div></section>
+
+<footer class="band" style="background:var(--iron);color:#b9bcc1;font-size:14px"><div class="wrap">
+  Built from the Google Drive folder "Log" (15 spreadsheets). Weights are in lb. Est. 1RM = weight × (1 + reps ÷ 30) for the best set; a single counts as its weight.
+</div></footer>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIFTS = [{k:'Squat',c:'--sq'},{k:'Bench',c:'--be'},{k:'Press',c:'--pr'},{k:'Deadlift',c:'--dl'}];
+const col = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const day = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d)/864e5; };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD = s => { const [y,m,d] = s.split('-'); return `${MON[m-1]} ${+d}, ${y}`; };
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+const e1 = (w,r) => r <= 1 ? w : w*(1+r/30);
+const best = rec => Math.max(...rec.reps.map(r => r>0 ? e1(rec.w,r) : 0));
+const setStr = rec => { const r = rec.reps; const same = r.every(x => x===r[0]);
+  const w = rec.w==null ? 'BW' : (rec.w===0 && /Chin|Pull/.test(rec.ex) ? 'BW' : (/Chin|Pull/.test(rec.ex) ? '+'+rec.w : rec.w));
+  return same ? `${w} × ${r.length}×${r[0]}` : `${w} × ${r.join(', ')}`; };
+const progBy = Object.fromEntries(DATA.programs.map(p => [p.id,p]));
+
+// per-lift, per-session best (heavy days only)
+const series = {};
+for (const L of LIFTS) {
+  const m = {};
+  for (const r of DATA.records) if (r.ex===L.k && !r.v && r.w) {
+    const b = best(r), cur = m[r.d];
+    if (!cur || b > cur.e1) m[r.d] = {d:r.d, t:day(r.d), e1:b, top:r.w, rec:r};
+    else if (r.w > cur.top) cur.top = r.w;
+  }
+  series[L.k] = Object.values(m).sort((a,b) => a.t-b.t);
+}
+
+// hero tiles
+$('#tiles').innerHTML = LIFTS.map(L => {
+  const s = series[L.k], pk = s.reduce((a,b) => b.e1>a.e1?b:a), last = s[s.length-1];
+  return `<div class="tile"><span class="plate" style="background:var(${L.c})"></span><b>${L.k}</b>
+    <span class="big num">${fmtN(pk.e1)} lb</span><small>Peak est. 1RM, ${fmtD(pk.d)} · latest ${fmtN(last.e1)} (${fmtD(last.d)})</small></div>`;
+}).join('');
+
+// axis that folds long gaps: segments of activity joined by a fixed-width break
+function foldAxis(ts, x0, x1, gapDays = 75, brk = 26) {
+  const u = [...new Set(ts)].sort((a,b) => a-b), segs = [];
+  for (const t of u) { const s = segs[segs.length-1]; if (s && t - s.b <= gapDays) s.b = t; else segs.push({a:t, b:t}); }
+  segs.forEach(s => { s.a -= 4; s.b += 4; });
+  const span = segs.reduce((n,s) => n + s.b - s.a, 0), avail = x1 - x0 - brk*(segs.length-1);
+  let x = x0; for (const s of segs) { s.x = x; s.w = (s.b - s.a)/span*avail; x += s.w + brk; }
+  const f = t => { for (const s of segs) if (t <= s.b) return s.x + Math.max(0, t - s.a)/(s.b - s.a)*s.w; const s = segs[segs.length-1]; return s.x + s.w; };
+  f.segs = segs; f.brk = brk; return f;
+}
+const yearTicks = (fx, narrow) => fx.segs.flatMap(s => {
+  const d0 = new Date((s.a+4)*864e5), out = [{x: s.x, label: `${MON[d0.getUTCMonth()]} '${String(d0.getUTCFullYear()).slice(2)}`}];
+  for (let y = d0.getUTCFullYear()+1; Date.UTC(y,0,1)/864e5 < s.b; y++) out.push({x: fx(Date.UTC(y,0,1)/864e5), label: narrow ? `'${String(y).slice(2)}` : String(y)});
+  return out; }).reduce((keep, t) => { const gap = narrow ? 52 : 58, last = keep[keep.length-1];
+    if (!last || t.x - last.x > gap) keep.push(t); return keep; }, []).filter((t,i,a) => i < a.length-1 || i === 0 || t.x - a[i-1].x > (narrow ? 104 : 116) || (t.x < fx.segs[fx.segs.length-1].x + fx.segs[fx.segs.length-1].w - 60));
+const breaks = (fx, top, bot) => fx.segs.slice(1).map(s => { const x = s.x - fx.brk/2;
+  let p = `M${x-5},${top}`; for (let y = top; y < bot; y += 12) p += ` L${x+5},${y+6} L${x-5},${y+12}`;
+  return `<path d="${p}" fill="none" stroke="var(--line)" stroke-width="2"/>`; }).join('');
+function niceMax(v){ const p = 10**Math.floor(Math.log10(v)), n = v/p; return (n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
+
+function tipAt(fig, html, x, y){ const t = fig.querySelector('.tip'); t.innerHTML = html; t.style.left = Math.min(Math.max(x,90), fig.clientWidth-90)+'px'; t.style.top = y+'px'; t.style.opacity = 1; }
+function hideTip(fig){ fig.querySelector('.tip').style.opacity = 0; }
+function hover(fig, pts){ const svg = fig.querySelector('svg');
+  svg.onpointermove = e => { const b = svg.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+    let bp = null, bd = 1e9; for (const p of pts) { const d = Math.hypot(p.x-mx, (p.y-my)*0.6); if (d < bd) { bd = d; bp = p; } }
+    if (bp && bd < 60) tipAt(fig, bp.html, bp.x, bp.y - 8); else hideTip(fig); };
+  svg.onpointerleave = () => hideTip(fig); }
+
+// strength chart
+const state = {lifts: new Set(LIFTS.map(l => l.k)), m:'e1', r:'all'};
+$('#liftBtns').innerHTML = LIFTS.map(L => `<button data-l="${L.k}" aria-pressed="true"><span class="dot" style="background:var(${L.c})"></span>${L.k}</button>`).join('');
+const inRange = d => state.r==='all' || (state.r==='old' ? d < '2021' : d >= '2021');
+function drawStrength(){
+  const fig = $('#strength'), svg = fig.querySelector('svg'), W = svg.clientWidth, H = svg.clientHeight, narrow = W < 520;
+  const L0 = narrow ? 38 : 48, R = W - 12, T = 14, B = H - 30;
+  const vis = LIFTS.filter(L => state.lifts.has(L.k)).map(L => ({...L, pts: series[L.k].filter(p => inRange(p.d))}));
+  const all = vis.flatMap(v => v.pts); if (!all.length) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle">Pick a lift to show</text>`; return; }
+  const fx = foldAxis(DATA.records.filter(r => inRange(r.d)).map(r => day(r.d)), L0+6, R);
+  const ymax = niceMax(Math.max(...all.map(p => p[state.m]))*1.04), ymin = 0, fy = v => B - (v-ymin)/(ymax-ymin)*(B-T);
+  let g = '';
+  for (let i = 0; i <= 5; i++) { const v = ymin + (ymax-ymin)*i/5, y = fy(v);
+    g += `<line x1="${L0}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L0-8}" y="${y+4}" text-anchor="end">${fmtN(v)}</text>`; }
+  // program bands
+  for (const p of DATA.programs) if (inRange(p.first)) { const a = fx(day(p.first)), b = fx(day(p.last));
+    g += `<rect x="${a}" y="${T}" width="${Math.max(2,b-a)}" height="${B-T}" fill="var(--card)" opacity=".7"/>`; }
+  g += breaks(fx, T, B);
+  for (const t of yearTicks(fx, narrow)) g += `<text x="${t.x}" y="${H-8}" text-anchor="${t.x > W-50 ? 'end' : 'start'}">${t.label}</text>`;
+  const hov = [];
+  for (const v of vis) { const c = col(v.c);
+    // break the line across folded gaps
+    let path = '', prev = null;
+    for (const p of v.pts) { const x = fx(p.t), y = fy(p[state.m]); path += (prev && p.t - prev.t < 75 ? 'L' : 'M') + x.toFixed(1)+','+y.toFixed(1); prev = p;
+      hov.push({x, y, html:`<b>${v.k}</b> · ${fmtD(p.d)}<br>${esc(setStr(p.rec))} lb<br>Est. 1RM ${fmtN(p.e1)} · ${esc(progBy[p.rec.p].name)}`}); }
+    g += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += v.pts.map(p => `<circle cx="${fx(p.t).toFixed(1)}" cy="${fy(p[state.m]).toFixed(1)}" r="${narrow?2:2.6}" fill="${c}"/>`).join('');
+  }
+  svg.innerHTML = g; hover(fig, hov);
+}
+$('#progLegend').innerHTML = `<span><span class="dot" style="background:var(--card);border:1px solid var(--line)"></span>Shaded: a program was running</span>`;
+document.querySelectorAll('#liftBtns button').forEach(b => b.onclick = () => { const k = b.dataset.l;
+  state.lifts.has(k) ? state.lifts.delete(k) : state.lifts.add(k); b.setAttribute('aria-pressed', state.lifts.has(k)); drawStrength(); });
+document.querySelectorAll('[data-m],[data-r]').forEach(b => b.onclick = () => { const key = b.dataset.m ? 'm' : 'r';
+  state[key] = b.dataset[key]; document.querySelectorAll(`[data-${key}]`).forEach(x => x.setAttribute('aria-pressed', x===b)); drawStrength(); });
+
+// monthly volume
+const months = {};
+const BAR = new Set(['Squat','Bench','Press','Deadlift','SLDL','Row','Incline bench','Power clean','Seated press']);
+for (const r of DATA.records) { const k = r.d.slice(0,7), m = months[k] ||= {k, days:new Set(), t:0};
+  m.days.add(r.d); if (r.w && BAR.has(r.ex)) m.t += r.w * r.reps.reduce((a,b) => a+b, 0); }
+const mlist = Object.values(months).sort((a,b) => a.k < b.k ? -1 : 1);
+let vMode = 'n';
+function drawVolume(){
+  const fig = $('#volume'), svg = fig.querySelector('svg'), W = svg.clientWidth, H = svg.clientHeight, narrow = W < 520;
+  const L0 = narrow ? 40 : 52, R = W - 6, T = 10, B = H - 30, val = m => vMode==='n' ? m.days.size : m.t;
+  const fx = foldAxis(mlist.map(m => day(m.k+'-15')), L0+10, R-10, 70, 22);
+  const ymax = niceMax(Math.max(...mlist.map(val))), fy = v => B - v/ymax*(B-T);
+  const bw = Math.max(3, Math.min(18, (R-L0)/mlist.length*0.55));
+  let g = ''; for (let i = 0; i <= 4; i++) { const v = ymax*i/4, y = fy(v);
+    g += `<line x1="${L0}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L0-8}" y="${y+4}" text-anchor="end">${v>=1000 ? fmtN(v/1000)+'k' : fmtN(v)}</text>`; }
+  g += breaks(fx, T, B);
+  for (const t of yearTicks(fx, narrow)) g += `<text x="${t.x}" y="${H-8}"  text-anchor="${t.x > W-50 ? 'end' : 'start'}">${t.label}</text>`;
+  const hov = [];
+  for (const m of mlist) { const x = fx(day(m.k+'-15')), y = fy(val(m)), [yy,mm] = m.k.split('-');
+    g += `<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${B-y}" rx="2" fill="var(--ink)"/>`;
+    hov.push({x, y, html:`<b>${MON[mm-1]} ${yy}</b><br>${m.days.size} sessions · ${fmtN(m.t)} lb lifted`}); }
+  svg.innerHTML = g; hover(fig, hov);
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vMode = b.dataset.v;
+  document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x===b)); drawVolume(); });
+
+// generic small line chart
+function drawLines(id, sets, unit){
+  const fig = $(id), svg = fig.querySelector('svg'), W = svg.clientWidth, H = svg.clientHeight, narrow = W < 520;
+  const L0 = narrow ? 38 : 46, R = W - 8, T = 10, B = H - 28, all = sets.flatMap(s => s.pts);
+  const fx = foldAxis(all.map(p => p.t), L0+8, R, 75, 22);
+  const lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v));
+  const ymin = unit==='lb' && sets[0].bw ? Math.floor(lo/10)*10 : 0, ymax = sets[0].bw ? Math.ceil(hi/10)*10 : niceMax(hi*1.05);
+  const fy = v => B - (v-ymin)/(ymax-ymin||1)*(B-T); let g = '';
+  const steps = sets[0].bw ? 2 : 4;
+  for (let i = 0; i <= steps; i++) { const v = ymin + (ymax-ymin)*i/steps, y = fy(v);
+    g += `<line x1="${L0}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L0-8}" y="${y+4}" text-anchor="end">${(sets[0].bw?'':'+')+(Math.round(v*10)/10)}</text>`; }
+  g += breaks(fx, T, B);
+  for (const t of yearTicks(fx, narrow)) g += `<text x="${t.x}" y="${H-6}"  text-anchor="${t.x > W-50 ? 'end' : 'start'}">${t.label}</text>`;
+  const hov = [];
+  for (const s of sets) { let path = '', prev = null;
+    for (const p of s.pts) { const x = fx(p.t), y = fy(p.v); path += (prev && p.t - prev.t < 75 ? 'L' : 'M') + x.toFixed(1)+','+y.toFixed(1); prev = p; hov.push({x, y, html:p.html}); }
+    g += `<path d="${path}" fill="none" stroke="${s.c}" stroke-width="2.2" ${s.dash?'stroke-dasharray="5 4"':''}/>` + s.pts.map(p => `<circle cx="${fx(p.t)}" cy="${fy(p.v)}" r="2.4" fill="${s.c}"/>`).join(''); }
+  if (sets.length > 1) g += sets.map((s,i) => `<circle cx="${L0+14+i*92}" cy="${T+8}" r="5" fill="${s.c}"/><text x="${L0+24+i*92}" y="${T+12}">${s.name}</text>`).join('');
+  svg.innerHTML = g; hover(fig, hov);
+}
+const pullSet = ex => DATA.records.filter(r => r.ex===ex && r.w!=null && r.reps.length && !(r.p==='nab19'))
+  .map(r => ({t:day(r.d), v:r.w, html:`<b>${ex}</b> · ${fmtD(r.d)}<br>${esc(setStr(r))}`}));
+const drawPulls = () => drawLines('#pulls', [{name:'Chin-up', c:'var(--ink)', pts:pullSet('Chin-up')}, {name:'Pull-up', c:col('--be'), dash:1, pts:pullSet('Pull-up')}], 'add');
+const drawBW = () => drawLines('#bw', [{bw:1, name:'Bodyweight', c:col('--sq'), pts:DATA.bodyweight.map(b => ({t:day(b.d), v:b.lb, html:`<b>${b.lb} lb</b> · ${fmtD(b.d)}`}))}], 'lb');
+
+// programs table
+$('#progRows').innerHTML = DATA.programs.slice().reverse().map(p => {
+  const b = LIFTS.map(L => { const s = series[L.k].filter(x => x.rec.p===p.id); return s.length ? fmtN(Math.max(...s.map(x => x.e1))) : '–'; }).join(' / ');
+  return `<tr><td><a href="https://docs.google.com/spreadsheets/d/${esc(p.src)}/edit">${esc(p.name)}</a></td>
+    <td class="num">${fmtD(p.first)} – ${fmtD(p.last)}<small style="white-space:normal">${esc(p.dates)}</small></td>
+    <td class="r num">${p.sessions}</td><td class="num">${b}</td></tr>`; }).join('');
+
+// notes
+$('#notes').innerHTML = DATA.records.filter(r => r.note).map(r => `<li><time class="num">${fmtD(r.d)}</time><span>${esc(r.note)} <span style="color:var(--mute)">· ${esc(progBy[r.p].name)}</span></span></li>`).join('');
+
+// session log
+const sel = $('#progSel');
+sel.innerHTML = DATA.programs.slice().reverse().map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${p.first.slice(0,4)})</option>`).join('');
+function drawSessions(){
+  const pid = sel.value, by = {};
+  for (const r of DATA.records) if (r.p===pid) (by[r.d] ||= []).push(r);
+  const cardio = new Set(DATA.cardio.map(c => c.d));
+  $('#sessions').innerHTML = Object.keys(by).sort().reverse().map((d,i) => {
+    const rs = by[d], head = [...new Set(rs.map(r => r.ex))].slice(0,4).join(', ');
+    const extra = cardio.has(d) ? ' + ' + esc(DATA.cardio.find(c => c.d===d).kind) : '';
+    return `<details ${i===0?'open':''}><summary><b class="num">${fmtD(d)}</b><span>${esc(head)}${extra}</span></summary><ul>${rs.map(r =>
+      `<li>${esc(r.ex)}${r.v ? ' ('+esc(r.v)+')' : ''}: <span class="num">${esc(setStr(r))}</span>${r.note ? ' — <i>'+esc(r.note)+'</i>' : ''}</li>`).join('')}</ul></details>`; }).join('');
+}
+sel.onchange = drawSessions;
+
+const all = () => { drawStrength(); drawVolume(); drawPulls(); drawBW(); };
+const ro = new ResizeObserver(all); ['#strength','#volume','#pulls','#bw'].forEach(s => ro.observe($(s)));
+const mo = new MutationObserver(all); mo.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+drawSessions(); all();
+}
+</script>
+</body>
+</html>
