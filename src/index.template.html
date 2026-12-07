@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Training Log</title>
-<meta name="claude:search" content="A personal strength-training dashboard that gathers years of barbell workout logs into one page. It charts estimated one-rep max for squat, bench press, overhead press and deadlift over time, monthly training volume, weighted chin-ups and bodyweight, and lists every program and session. It looks like a gym logbook with bumper-plate colours on white, similar to a lifting tracker app.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A personal strength-training dashboard that gathers years of barbell workout logs into one page. It charts estimated one-rep max for squat, bench press, overhead press and deadlift over time, monthly training volume, weighted chin-ups and bodyweight, and lists every program and session. It uses warm neutral cards with a violet accent and colour-coded lift lines, similar to a lifting tracker app.">
 <style>
-/* VOICE: a coach's logbook — direct, numbers first, no fluff.
-   IDEA: the gym's own instrument, the bumper plate: each lift wears its plate colour (red squat, blue bench, green press, yellow deadlift).
-   PICTURE: one big strength-over-time chart with the five-year gap folded like torn-out logbook pages.
-   COLOUR and TYPE: white ground, iron-black bands, plate colours as the only hues; Barlow Condensed signage over Barlow.
-   LAYOUT: black header band with the finding and four lift tiles, main chart full width, then volume, pull-ups, programs, notes, sessions. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101112);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#5d6066,#a3a7ad);--line:light-dark(#e3e4e6,#2a2c2f);--card:light-dark(#f4f5f6,#1a1c1e);--iron:#141414;--sq:light-dark(#d4232c,#ff5a5f);--be:light-dark(#1b5fc4,#5b9bff);--pr:light-dark(#178a48,#3ccf7a);--dl:light-dark(#b88a00,#f2c230)}
+/* Magic Pod Metrics design system (claude.ai/artifact/L19L7fxXbaN5Ky2CMBL2vF):
+   warm neutral page, surface-1 cards with 1px border and radius-lg, borders not shadows,
+   violet series-1 accent, series-1..4 for squat/bench/press/deadlift, system type, tabular numbers. */
+:root{color-scheme:light dark;
+--page:light-dark(#f3f2ef,#111110);--surface:light-dark(#fcfcfb,#1a1a19);--border:light-dark(#e3e1dc,#2c2c2a);--grid:light-dark(#ebe9e4,#292927);
+--ink:light-dark(#0b0b0b,#f0efec);--sec:light-dark(#52514e,#c3c2b7);--mute:light-dark(#7a7974,#8f8e86);--track:light-dark(#e9e7e2,#2a2a28);
+--s1:light-dark(#7357d8,#8a6fe0);--s2:#b38700;--s3:light-dark(#14a07f,#1aa889);--s4:light-dark(#e34948,#e66767);--s5:light-dark(#2a78d6,#3987e5);
+--sq:var(--s1);--be:var(--s2);--pr:var(--s3);--dl:var(--s4);--line:var(--grid);--card:var(--track)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
-h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:28px;line-height:34px}h2{font-size:18px;line-height:24px;margin-bottom:4px}
+.band{padding:8px max(4vw,16px)}.band:first-of-type{padding-top:24px}
+.wrap{max-width:1240px;margin:0 auto}.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.sub{color:var(--sec);margin:0 0 12px;max-width:75ch}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .scroll{overflow-x:auto}
-button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--be);outline-offset:2px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+button{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:var(--s1)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#liftBtns button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--ink)}#liftBtns button[aria-pressed=false]{color:var(--mute)}#liftBtns button[aria-pressed=false] .dot{opacity:.3}
+.dot{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px;vertical-align:0}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -35,16 +37,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body>
 
 <style>
-.hero{background:var(--iron);color:#f4f4f2}
-.hero h1{font-size:clamp(34px,5.2vw,52px);max-width:22ch}
-.hero .sub{color:#b9bcc1;margin-top:12px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
-.tile{background:#1f2124;border-radius:16px;padding:16px 16px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
-.plate{width:46px;height:46px;border-radius:50%;grid-row:span 3;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.plate::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#1f2124;box-shadow:0 0 0 3px #c9ccd1}
-.tile b{font:700 15px Barlow,sans-serif;letter-spacing:.01em}
-.tile .big{font:700 clamp(28px,3.2vw,36px)/1 "Barlow Condensed",sans-serif}
-.tile small{color:#a9adb3;font-size:13px}
+.hero h1{max-width:30ch}.hero .sub{margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:grid;gap:2px}
+.tile b{font-size:16px;line-height:22px;display:flex;align-items:center}
+.tile .big{font-size:24px;line-height:30px;font-weight:700}
+.tile small{color:var(--mute);font-size:12px;line-height:16px}
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -55,12 +53,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </div></header>
 
 <style>
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:240px;opacity:0;transform:translate(-50%,-110%);white-space:normal;z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--page);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:240px;opacity:0;transform:translate(-50%,-110%);white-space:normal;z-index:2}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
-svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--mute)}
 #strength{min-height:420px}
 </style>
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap card">
   <h2>Strength over time</h2>
   <p class="sub">Each point is one session's best set for that lift. Light and medium squat days are left out, so the line follows your heavy days. The torn edges mark long breaks between logs.</p>
   <div class="ctl" id="liftBtns" aria-label="Lifts to show"></div>
@@ -73,15 +71,15 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
   <div class="legend" id="progLegend"></div>
 </div></section>
 
-<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,48px)}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}.fig.sm{min-height:280px}</style>
-<section class="band" style="background:var(--card)"><div class="wrap two">
-  <div>
+<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}.fig.sm{min-height:280px}</style>
+<section class="band"><div class="wrap two">
+  <div class="card">
     <h2>How much you trained</h2>
     <p class="sub">Months with at least one session. Volume counts barbell work only (weight × reps).</p>
     <div class="ctl"><button data-v="n" aria-pressed="true">Sessions</button><button data-v="t" aria-pressed="false">Volume (lb)</button></div>
     <div class="fig sm" id="volume"><svg></svg><div class="tip"></div></div>
   </div>
-  <div>
+  <div class="card">
     <h2>Chin-ups, pull-ups and bodyweight</h2>
     <p class="sub">Added weight on chin-ups and pull-ups (top), and bodyweight where you logged it (bottom). Pure bodyweight sets from 2018–19 and early 2025 aren't charted.</p>
     <div class="fig sm" id="pulls"><svg></svg><div class="tip"></div></div>
@@ -91,37 +89,37 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
 
 <style>
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 13px Barlow,sans-serif;color:var(--mute)}td.r,th.r{text-align:right}
-td a{color:var(--be)}td small{color:var(--mute);display:block}
+th{font-weight:600;font-size:13px;color:var(--sec);background:var(--surface)}td.r,th.r{text-align:right}
+td a{color:var(--s1)}td small{color:var(--mute);display:block}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap card">
   <h2>Programs</h2>
   <p class="sub">Every spreadsheet in your Log folder. Best sets are this program's heaviest estimated 1RM per lift. Where a sheet had no dates, the dates note explains how they were set.</p>
   <table class="stack"><thead><tr><th>Program</th><th>Dates</th><th class="r">Sessions</th><th>Best squat / bench / press / deadlift (est. 1RM)</th></tr></thead><tbody id="progRows"></tbody></table>
 </div></section>
 
-<style>.notes{list-style:none;padding:0;margin:0;display:grid;gap:2px}.notes li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.notes time{color:var(--mute)}</style>
-<section class="band" style="background:var(--card)"><div class="wrap">
+<style>.notes{list-style:none;padding:0;margin:0;display:grid;gap:2px}.notes li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.notes time{color:var(--sec)}</style>
+<section class="band"><div class="wrap card">
   <h2>Notes you left yourself</h2>
   <p class="sub">Comments from the sheets: injuries, breaks and changes in plan.</p>
   <ul class="notes" id="notes"></ul>
 </div></section>
 
 <style>
-.sess{display:grid;gap:8px}.sess details{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.sess{display:grid;gap:8px}.sess details{border:1px solid var(--border);border-radius:8px;padding:0 12px}
 .sess summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sess summary span{color:var(--mute);font-size:14px}.sess ul{margin:0 0 12px;padding-left:18px}
-select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+select{font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);max-width:100%}
 </style>
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap card">
   <h2>Session log</h2>
   <p class="sub">Every logged session, grouped by program. Only sets you checked off are included.</p>
   <div class="ctl"><label class="sr" for="progSel" style="position:absolute;left:-9999px">Program</label><select id="progSel"></select></div>
   <div class="sess" id="sessions"></div>
 </div></section>
 
-<footer class="band" style="background:var(--iron);color:#b9bcc1;font-size:14px"><div class="wrap">
+<footer class="band" style="color:var(--mute);font-size:12px;line-height:16px;padding-bottom:24px"><div class="wrap">
   Built from the Google Drive folder "Log" (15 spreadsheets). Weights are in lb. Est. 1RM = weight × (1 + reps ÷ 30) for the best set; a single counts as its weight.
 </div></footer>
 
@@ -158,7 +156,7 @@ for (const L of LIFTS) {
 // hero tiles
 $('#tiles').innerHTML = LIFTS.map(L => {
   const s = series[L.k], pk = s.reduce((a,b) => b.e1>a.e1?b:a), last = s[s.length-1];
-  return `<div class="tile"><span class="plate" style="background:var(${L.c})"></span><b>${L.k}</b>
+  return `<div class="tile"><b><span class="dot" style="background:var(${L.c})"></span>${L.k}</b>
     <span class="big num">${fmtN(pk.e1)} lb</span><small>Peak est. 1RM, ${fmtD(pk.d)} · latest ${fmtN(last.e1)} (${fmtD(last.d)})</small></div>`;
 }).join('');
 
@@ -206,7 +204,7 @@ function drawStrength(){
     g += `<line x1="${L0}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L0-8}" y="${y+4}" text-anchor="end">${fmtN(v)}</text>`; }
   // program bands
   for (const p of DATA.programs) if (inRange(p.first)) { const a = fx(day(p.first)), b = fx(day(p.last));
-    g += `<rect x="${a}" y="${T}" width="${Math.max(2,b-a)}" height="${B-T}" fill="var(--card)" opacity=".7"/>`; }
+    g += `<rect x="${a}" y="${T}" width="${Math.max(2,b-a)}" height="${B-T}" fill="var(--track)" opacity=".55"/>`; }
   g += breaks(fx, T, B);
   for (const t of yearTicks(fx, narrow)) g += `<text x="${t.x}" y="${H-8}" text-anchor="${t.x > W-50 ? 'end' : 'start'}">${t.label}</text>`;
   const hov = [];
@@ -220,7 +218,7 @@ function drawStrength(){
   }
   svg.innerHTML = g; hover(fig, hov);
 }
-$('#progLegend').innerHTML = `<span><span class="dot" style="background:var(--card);border:1px solid var(--line)"></span>Shaded: a program was running</span>`;
+$('#progLegend').innerHTML = `<span><span class="dot" style="background:var(--track);border:1px solid var(--border)"></span>Shaded: a program was running</span>`;
 document.querySelectorAll('#liftBtns button').forEach(b => b.onclick = () => { const k = b.dataset.l;
   state.lifts.has(k) ? state.lifts.delete(k) : state.lifts.add(k); b.setAttribute('aria-pressed', state.lifts.has(k)); drawStrength(); });
 document.querySelectorAll('[data-m],[data-r]').forEach(b => b.onclick = () => { const key = b.dataset.m ? 'm' : 'r';
@@ -245,7 +243,7 @@ function drawVolume(){
   for (const t of yearTicks(fx, narrow)) g += `<text x="${t.x}" y="${H-8}"  text-anchor="${t.x > W-50 ? 'end' : 'start'}">${t.label}</text>`;
   const hov = [];
   for (const m of mlist) { const x = fx(day(m.k+'-15')), y = fy(val(m)), [yy,mm] = m.k.split('-');
-    g += `<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${B-y}" rx="2" fill="var(--ink)"/>`;
+    g += `<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${B-y}" rx="2" fill="var(--s1)"/>`;
     hov.push({x, y, html:`<b>${MON[mm-1]} ${yy}</b><br>${m.days.size} sessions · ${fmtN(m.t)} lb lifted`}); }
   svg.innerHTML = g; hover(fig, hov);
 }
@@ -274,8 +272,8 @@ function drawLines(id, sets, unit){
 }
 const pullSet = ex => DATA.records.filter(r => r.ex===ex && r.w!=null && r.reps.length && !(r.p==='nab19'))
   .map(r => ({t:day(r.d), v:r.w, html:`<b>${ex}</b> · ${fmtD(r.d)}<br>${esc(setStr(r))}`}));
-const drawPulls = () => drawLines('#pulls', [{name:'Chin-up', c:'var(--ink)', pts:pullSet('Chin-up')}, {name:'Pull-up', c:col('--be'), dash:1, pts:pullSet('Pull-up')}], 'add');
-const drawBW = () => drawLines('#bw', [{bw:1, name:'Bodyweight', c:col('--sq'), pts:DATA.bodyweight.map(b => ({t:day(b.d), v:b.lb, html:`<b>${b.lb} lb</b> · ${fmtD(b.d)}`}))}], 'lb');
+const drawPulls = () => drawLines('#pulls', [{name:'Chin-up', c:col('--s1'), pts:pullSet('Chin-up')}, {name:'Pull-up', c:col('--s2'), dash:1, pts:pullSet('Pull-up')}], 'add');
+const drawBW = () => drawLines('#bw', [{bw:1, name:'Bodyweight', c:col('--s1'), pts:DATA.bodyweight.map(b => ({t:day(b.d), v:b.lb, html:`<b>${b.lb} lb</b> · ${fmtD(b.d)}`}))}], 'lb');
 
 // programs table
 $('#progRows').innerHTML = DATA.programs.slice().reverse().map(p => {

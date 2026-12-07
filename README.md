@@ -1,6 +1,6 @@
 # Training Log dashboard
 
-One self-contained web page (`index.html`) that charts every workout log from the Google Drive folder **Log** (15 spreadsheets, 2018 to 2026).
+One self-contained web page (`index.html`), styled with the Magic Pod Metrics design system, that charts every workout log from the Google Drive folder **Log** (15 spreadsheets, 2018 to 2026).
 
 - **Strength over time**: estimated 1RM (Epley) or top-set weight for squat, bench, press and deadlift, with long breaks folded out of the axis
 - **Training volume**: sessions and barbell tonnage per month
