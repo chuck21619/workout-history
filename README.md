@@ -34,4 +34,4 @@ To add a new log, add a block for it in `data/build_data.py` and rebuild.
 
 ## Hosting
 
-`index.html` works as-is on GitHub Pages, Netlify, or opened straight from disk.
+Live at https://chuck21619.github.io/workout-history/ (GitHub Pages, `main` branch, root). `index.html` also works opened straight from disk.
